@@ -1347,7 +1347,6 @@ export default function SupervisorStats() {
                       <th>المشرف</th>
                       <th>الفئة</th>
                       <th>الفترات</th>
-                      <th className="no-print">الأيام</th>
                       <th>خطة 0</th>
                       <th>التعيينات</th>
                       <th>الخطط</th>
@@ -1424,10 +1423,6 @@ export default function SupervisorStats() {
                                 />
                               </div>
                             </div>
-                          </td>
-
-                          <td className="no-print">
-                            {Number(supervisor.grand_days || 0)}
                           </td>
 
                           <td
