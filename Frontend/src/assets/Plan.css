@@ -1849,3 +1849,8 @@ input:focus-visible {
   .sup-category-table td:first-child { text-align: right !important; }
   .sup-cat-badge { background: none !important; padding: 0 !important; color: #000 !important; }
 }
+
+
+@media print {
+  .no-print { display: none !important; }
+}

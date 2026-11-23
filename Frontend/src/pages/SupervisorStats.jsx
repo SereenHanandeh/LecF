@@ -1050,6 +1050,149 @@ export default function SupervisorStats() {
     navigate(`/supervisor-report/${supervisorId}`);
   }
 
+  const downloadStatsExcel = async () => {
+    try {
+      if (!mergedSupervisorStats.length) {
+        alert("لا توجد بيانات لتنزيلها.");
+        return;
+      }
+
+      const FONT = { name: "Calibri", size: 14, bold: true };
+      const SIDE = { style: "thin", color: { argb: "FF000000" } };
+      const BORDER = { top: SIDE, bottom: SIDE, left: SIDE, right: SIDE };
+
+      const styleSheet = (sheet, colCount) => {
+        sheet.eachRow((row, rowNumber) => {
+          row.height = rowNumber === 1 ? 34 : 28;
+          for (let c = 1; c <= colCount; c++) {
+            const cell = row.getCell(c);
+            cell.border = BORDER;
+            cell.alignment = {
+              vertical: "middle",
+              horizontal: "center",
+              wrapText: true,
+            };
+            if (rowNumber === 1) {
+              cell.font = { ...FONT, color: { argb: "FFFFFFFF" } };
+              cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF2563EB" },
+              };
+            } else {
+              cell.font = FONT;
+            }
+          }
+        });
+      };
+
+      const fitWidths = (sheet, rowsData, columns) => {
+        sheet.columns = columns.map((col) => {
+          const maxLen = rowsData.reduce(
+            (max, row) => Math.max(max, String(row[col.key] ?? "").length),
+            col.header.length,
+          );
+          return {
+            ...col,
+            width: Math.min(60, Math.max(14, Math.ceil(maxLen * 1.5) + 4)),
+          };
+        });
+      };
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "Lecture Supervisor System";
+      workbook.created = new Date();
+
+      // ===== شيت المشرفين =====
+      const statsColumns = [
+        { header: "#", key: "rank" },
+        { header: "المشرف", key: "name" },
+        { header: "الفئة", key: "category" },
+        { header: "الفترات", key: "periods" },
+        { header: "الأيام", key: "days" },
+        { header: "خطة 0", key: "initial" },
+        { header: "التعيينات", key: "assignments" },
+        { header: "الخطط", key: "plans" },
+      ];
+
+      const statsRows = mergedSupervisorStats.map((s, i) => ({
+        rank: i + 1,
+        name: s.supervisor_name || "غير معروف",
+        category: s.planCategories?.size
+          ? [...s.planCategories.entries()]
+              .map(([cat, n]) => `${cat} (${n})`)
+              .join("، ")
+          : s.category,
+        periods: Number(s.grand_periods || 0),
+        days: Number(s.grand_days || 0),
+        initial: Number(s.initial_count || 0),
+        assignments: Number(s.grand_assignments || 0),
+        plans: Number(s.accepted_plans || 0),
+      }));
+
+      const statsSheet = workbook.addWorksheet("الإحصائيات", {
+        views: [{ rightToLeft: true }],
+      });
+      fitWidths(statsSheet, statsRows, statsColumns);
+      statsRows.forEach((row) => statsSheet.addRow(row));
+      styleSheet(statsSheet, statsColumns.length);
+
+      // ===== شيت الفئات =====
+      if (categoryStats.length > 0) {
+        const catColumns = [
+          { header: "الفئة", key: "category" },
+          { header: "عدد المشرفين", key: "supervisors" },
+          { header: "الفترات", key: "periods" },
+          { header: "التعيينات", key: "assignments" },
+          { header: "النسبة", key: "percent" },
+        ];
+
+        const catRows = categoryStats.map((c) => ({
+          category: c.category,
+          supervisors: c.supervisors,
+          periods: c.periods,
+          assignments: c.assignments,
+          percent: categoryTotals.periods
+            ? `${Math.round((c.periods / categoryTotals.periods) * 100)}%`
+            : "0%",
+        }));
+
+        catRows.push({
+          category: "الإجمالي",
+          supervisors: categoryTotals.supervisors,
+          periods: categoryTotals.periods,
+          assignments: categoryTotals.assignments,
+          percent: "",
+        });
+
+        const catSheet = workbook.addWorksheet("حسب الفئة", {
+          views: [{ rightToLeft: true }],
+        });
+        fitWidths(catSheet, catRows, catColumns);
+        catRows.forEach((row) => catSheet.addRow(row));
+        styleSheet(catSheet, catColumns.length);
+      }
+
+      // ===== تنزيل =====
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "إحصائيات_المشرفين.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("❌ Stats Excel error:", err);
+      alert("حدث خطأ أثناء إنشاء ملف Excel.");
+    }
+  };
+
   // ===================================================
   // Render
   // ===================================================
@@ -1177,6 +1320,17 @@ export default function SupervisorStats() {
                   <span className="sup-print-icon">{Icons.print}</span>
                   طباعة الإحصائيات
                 </button>
+
+                <button
+                  type="button"
+                  className="sr-excel-btn"
+                  onClick={downloadStatsExcel}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                  </svg>
+                  <span>تنزيل Excel</span>
+                </button>
               </div>
             )}
 
@@ -1193,7 +1347,7 @@ export default function SupervisorStats() {
                       <th>المشرف</th>
                       <th>الفئة</th>
                       <th>الفترات</th>
-                      <th>الأيام</th>
+                      <th className="no-print">الأيام</th>
                       <th>خطة 0</th>
                       <th>التعيينات</th>
                       <th>الخطط</th>
@@ -1272,7 +1426,9 @@ export default function SupervisorStats() {
                             </div>
                           </td>
 
-                          <td>{Number(supervisor.grand_days || 0)}</td>
+                          <td className="no-print">
+                            {Number(supervisor.grand_days || 0)}
+                          </td>
 
                           <td
                             className={
