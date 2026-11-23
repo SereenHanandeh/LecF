@@ -8,6 +8,8 @@ import {
   getInitialSupervisorStats,
 } from "../api.js";
 
+import ExcelJS from "exceljs";
+
 import "../assets/SupervisorReport.css";
 
 // =====================================================
@@ -240,6 +242,153 @@ export default function SupervisorReport() {
 
   const printedAt = useMemo(() => formatDate(new Date()), []);
 
+  const downloadExcel = async () => {
+    try {
+      if (!supervisor || rows.length === 0) {
+        alert("لا توجد بيانات لتنزيلها.");
+        return;
+      }
+
+      const FONT = { name: "Calibri", size: 14, bold: true };
+      const SIDE = { style: "thin", color: { argb: "FF000000" } };
+      const BORDER = { top: SIDE, bottom: SIDE, left: SIDE, right: SIDE };
+
+      const columns = [
+        { header: "#", key: "index" },
+        { header: "الخطة", key: "plan" },
+        { header: "التاريخ", key: "date" },
+        { header: "الأيام", key: "weekdays" },
+        { header: "عدد الأيام", key: "days" },
+        { header: "الفترات", key: "periods" },
+        { header: "التعيينات", key: "assignments" },
+      ];
+
+      const dataRows = rows.map((row, i) => ({
+        index: i + 1,
+        plan: row.isInitial
+          ? "خطة 0"
+          : `خطة ${planNumbers.get(String(row.planId)) ?? row.planId}`,
+        date: row.isInitial
+          ? "رصيد ابتدائي — قبل تاريخ خطة 1"
+          : formatDateRange(row.dateFrom, row.dateTo),
+        weekdays: row.isInitial
+          ? "-"
+          : formatWeekdayRange(row.dateFrom, row.dateTo),
+        days: row.days,
+        periods: row.periods,
+        assignments: row.assignments,
+      }));
+
+      const totalRow = {
+        index: "",
+        plan: "الإجمالي",
+        date: "",
+        weekdays: "",
+        days: totals.days,
+        periods: totals.periods,
+        assignments: totals.assignments,
+      };
+
+      const workbook = new ExcelJS.Workbook();
+      workbook.creator = "Lecture Supervisor System";
+      workbook.created = new Date();
+
+      const sheet = workbook.addWorksheet("تقرير المشرف", {
+        views: [{ rightToLeft: true }],
+      });
+
+      // عنوان واسم المشرف
+      sheet.addRow([`تقرير المشرف: ${supervisor.supervisor_name}`]);
+      sheet.addRow([`تاريخ التقرير: ${printedAt}`]);
+      sheet.addRow([]);
+
+      const headerRowNumber = 4;
+      sheet.addRow(columns.map((c) => c.header));
+      dataRows.forEach((r) => sheet.addRow(columns.map((c) => r[c.key])));
+      sheet.addRow(columns.map((c) => totalRow[c.key]));
+
+      // عرض الأعمدة حسب المحتوى
+      const allRows = [...dataRows, totalRow];
+      columns.forEach((col, i) => {
+        const maxLen = allRows.reduce(
+          (max, r) => Math.max(max, String(r[col.key] ?? "").length),
+          col.header.length,
+        );
+        sheet.getColumn(i + 1).width = Math.min(
+          60,
+          Math.max(14, Math.ceil(maxLen * 1.5) + 4),
+        );
+      });
+
+      // تنسيق العنوان
+      sheet.mergeCells(1, 1, 1, columns.length);
+      sheet.mergeCells(2, 1, 2, columns.length);
+      [1, 2].forEach((r) => {
+        const cell = sheet.getRow(r).getCell(1);
+        cell.font = { name: "Calibri", size: r === 1 ? 16 : 13, bold: true };
+        cell.alignment = { vertical: "middle", horizontal: "center" };
+        sheet.getRow(r).height = r === 1 ? 34 : 26;
+      });
+
+      // تنسيق الجدول
+      const lastRow = sheet.rowCount;
+      for (let r = headerRowNumber; r <= lastRow; r++) {
+        const row = sheet.getRow(r);
+        row.height = r === headerRowNumber ? 34 : 28;
+
+        for (let c = 1; c <= columns.length; c++) {
+          const cell = row.getCell(c);
+          cell.border = BORDER;
+          cell.alignment = {
+            vertical: "middle",
+            horizontal: "center",
+            wrapText: true,
+          };
+
+          if (r === headerRowNumber) {
+            cell.font = { ...FONT, color: { argb: "FFFFFFFF" } };
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FF2563EB" },
+            };
+          } else if (r === lastRow) {
+            cell.font = FONT;
+            cell.fill = {
+              type: "pattern",
+              pattern: "solid",
+              fgColor: { argb: "FFE5E7EB" },
+            };
+          } else {
+            cell.font = FONT;
+          }
+        }
+      }
+
+      // دمج خلايا الإجمالي (الخطة + التاريخ + الأيام)
+      sheet.mergeCells(lastRow, 1, lastRow, 4);
+      sheet.getRow(lastRow).getCell(1).value = "الإجمالي";
+
+      // تنزيل الملف
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `تقرير_${supervisor.supervisor_name}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("❌ Supervisor report Excel error:", err);
+      alert("حدث خطأ أثناء إنشاء ملف Excel.");
+    }
+  };
+
   // =====================================================
   // Render
   // =====================================================
@@ -266,6 +415,15 @@ export default function SupervisorReport() {
             disabled={!supervisor}
           >
             🖨️ طباعة التقرير
+          </button>
+
+          <button
+            type="button"
+            className="report-btn"
+            onClick={downloadExcel}
+            disabled={!supervisor}
+          >
+            📥 تنزيل Excel
           </button>
         </div>
 
