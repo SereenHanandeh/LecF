@@ -753,26 +753,26 @@ export default function PlanResult() {
       });
   }, []);
 
-useEffect(() => {
-  getPlans()
-    .then((res) => {
-      const list = res?.data ?? res?.plans ?? res ?? [];
+  useEffect(() => {
+    getPlans()
+      .then((res) => {
+        const list = res?.data ?? res?.plans ?? res ?? [];
 
-      const filtered = Array.isArray(list)
-        ? list.filter(
-            (p) =>
-              String(p.id) !== String(planId) &&
-              (p.status ?? p.plan_status ?? p.planStatus) === "accepted",
-          )
-        : [];
+        const filtered = Array.isArray(list)
+          ? list.filter(
+              (p) =>
+                String(p.id) !== String(planId) &&
+                (p.status ?? p.plan_status ?? p.planStatus) === "accepted",
+            )
+          : [];
 
-      setAvailablePlans(filtered);
-    })
-    .catch((err) => {
-      console.error("❌ Failed to load plans list:", err);
-      setAvailablePlans([]);
-    });
-}, [planId]);
+        setAvailablePlans(filtered);
+      })
+      .catch((err) => {
+        console.error("❌ Failed to load plans list:", err);
+        setAvailablePlans([]);
+      });
+  }, [planId]);
 
   // =====================================================
   // Load Plan
@@ -2598,6 +2598,14 @@ useEffect(() => {
           phone: String(getPhone(first)),
           room: getRoomNumber(first),
 
+          supervisor:
+            [
+              ...new Set(
+                sorted
+                  .map(getSupervisorName)
+                  .filter((name) => name && name !== "-"),
+              ),
+            ].join(" / ") || "-",
           date: formatDate(first.date),
           firstPeriod: getPeriod(first),
           firstFrom: formatTime12Hour(getTimeFrom(first), getPeriod(first)),
@@ -2624,10 +2632,9 @@ useEffect(() => {
         { header: "Date", key: "date" },
         { header: "First Period", key: "firstPeriod" },
         { header: "From", key: "firstFrom" },
-        { header: "To", key: "firstTo" },
         { header: "Last Period", key: "lastPeriod" },
-        { header: "From", key: "lastFrom" },
         { header: "To", key: "lastTo" },
+        { header: "Supervisor", key: "supervisor" },
       ];
 
       doctorsSheet.columns = DOCTOR_COLUMNS.map((col) => {
@@ -3402,7 +3409,6 @@ useEffect(() => {
                     {availablePlans.map((plan) => (
                       <option key={plan.id} value={plan.id}>
                         {plan.name ?? `خطة #${plan.id}`}
-                        
                       </option>
                     ))}
                   </select>
