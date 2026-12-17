@@ -373,20 +373,20 @@ export default function Plans() {
 
       const response = await getPlans(semesterId);
 
-      let statsResponse = await getAcceptedSupervisorStats(semesterId);
+      let statsResponse;
 
       try {
-        statsResponse = await getAcceptedSupervisorStats();
+        statsResponse = await getAcceptedSupervisorStats(semesterId);
       } catch (statsError) {
         console.error("⚠️ Failed to load supervisor statistics:", statsError);
 
         statsResponse = { data: [] };
       }
 
-      let deletedResponse = await getDeletedPlans(semesterId);
+      let deletedResponse;
 
       try {
-        deletedResponse = await getDeletedPlans();
+        deletedResponse = await getDeletedPlans(semesterId);
       } catch (deletedError) {
         console.error("⚠️ Failed to load deleted plans:", deletedError);
 
@@ -649,7 +649,7 @@ export default function Plans() {
               {tabTitle}
             </div>
 
-            <h1>{tabTitle}</h1>
+            <h1>{isArchive ? `الأرشيف — ${tabTitle}` : tabTitle}</h1>
 
             <p>
               {isDeletedTab
@@ -660,10 +660,17 @@ export default function Plans() {
             </p>
           </div>
 
-          <button className="new-plan-button" onClick={() => navigate("/")}>
-            <span className="button-icon">{Icons.plus}</span>
-            إنشاء خطة جديدة
-          </button>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+            <button type="button" className="new-plan-button" onClick={() => navigate("/semesters")}>
+              {isArchive ? "العودة إلى أرشيف الفصول" : "أرشفة الفصل الدراسي"}
+            </button>
+            {!isArchive && (
+              <button className="new-plan-button" onClick={() => navigate("/")}>
+                <span className="button-icon">{Icons.plus}</span>
+                إنشاء خطة جديدة
+              </button>
+            )}
+          </div>
         </header>
 
         <div style={tabStyles.wrap}>
@@ -850,7 +857,7 @@ export default function Plans() {
                   : "جربي تغيير كلمة البحث أو نطاق التاريخ."}
               </p>
 
-              {sourcePlans.length === 0 && !isDeletedTab && (
+              {sourcePlans.length === 0 && !isDeletedTab && !isArchive && (
                 <button onClick={() => navigate("/")}>إنشاء خطة جديدة</button>
               )}
             </div>
@@ -893,10 +900,10 @@ export default function Plans() {
                       categoryText(plan.category) || NO_CATEGORY;
 
                     const isDeleting =
-                      Number(deletingPlanId) === Number(plan.id);
+                      deletingPlanId !== null && String(deletingPlanId) === String(plan.id);
 
                     const isRestoring =
-                      Number(restoringPlanId) === Number(plan.id);
+                      restoringPlanId !== null && String(restoringPlanId) === String(plan.id);
 
                     const planNumber =
                       planNumbers.get(String(plan.id)) ?? plan.id;
@@ -979,7 +986,11 @@ export default function Plans() {
 
                         <td>
                           <div className="plan-actions">
-                            {isDeletedTab ? (
+                            {isArchive ? (
+                              <button className="action-view" onClick={() => openPlan(plan.id)} title="عرض الخطة المؤرشفة">
+                                {Icons.eye}<span>عرض</span>
+                              </button>
+                            ) : isDeletedTab ? (
                               <>
                                 <button
                                   className="action-view"

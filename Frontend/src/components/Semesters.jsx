@@ -40,7 +40,8 @@ export default function Semesters() {
 
       const response = await getSemesters();
 
-      const rows = response?.data ?? response;
+      const rows = response?.data?.data ?? response?.data ?? response;
+      if (!Array.isArray(rows)) throw new Error("استجابة الفصول الدراسية غير متوقعة.");
 
       setSemesters(
         Array.isArray(rows) ? rows : []
@@ -250,7 +251,7 @@ export default function Semesters() {
                       disabled={saving}
                       onClick={() => setShowForm(!showForm)}
                     >
-                      + بدء فصل دراسي جديد
+                      إنهاء الفصل وأرشفة الخطط
                     </button>
 
                   </div>
@@ -265,7 +266,7 @@ export default function Semesters() {
                 className="semester-form"
                 onSubmit={handleRollover}
               >
-                <h2>بدء فصل دراسي جديد</h2>
+                <h2>أرشفة الفصل الحالي وبدء فصل جديد</h2>
 
                 <div className="semester-form-grid">
 
