@@ -9,6 +9,7 @@ import {
   setInitialSupervisorStat,
   getPlans,
   getPlan,
+  listRooms,
 } from "../api.js";
 import ExcelJS from "exceljs";
 
@@ -17,6 +18,7 @@ import DutyReports from "../components/Dutyreports.jsx";
 import "../assets/Plan.css";
 
 const TabIcons = {
+  studios: (<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>),
   stats: (
     <svg viewBox="0 0 24 24">
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
@@ -44,6 +46,7 @@ const TabIcons = {
 
 const TABS = [
   { key: "stats", label: "الإحصائيات" },
+  { key: "studios", label: "إحصائيات الاستديوهات" },
   { key: "day", label: "تقرير يوم محدد" },
   { key: "weekday", label: "تقرير حسب اليوم" },
   { key: "period", label: "تقرير حسب الفترة" },
@@ -708,6 +711,98 @@ function WeekdayReport({ allSupervisors = [], semesterId = null }) {
 // Page
 // =====================================================
 
+function StudioStats({ semesterId }) {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true); setError(""); setRows([]);
+      try {
+        const plans = toArray(await getPlans(semesterId)).filter(p => (p.status ?? p.plan_status) === "accepted");
+        const map = new Map();
+        const roomKey = value => String(value ?? "").trim().replace(/\s+/g, " ").replace(/[٠-٩]/g, d => String(d.charCodeAt(0)-1632));
+        const ensure = value => {
+          const name = roomKey(value);
+          if (!name || name === "-" || name === "—") return null;
+          if (!map.has(name)) map.set(name, new Set());
+          return map.get(name);
+        };
+        if (semesterId === null) {
+          const response = await listRooms(true);
+          const inventory = Array.isArray(response) ? response : response?.data ?? response?.rooms;
+          if (!Array.isArray(inventory)) throw new Error("تعذر قراءة قائمة الاستديوهات.");
+          inventory.forEach(r => { if (!["6", "42"].includes(roomKey(r.room_number))) ensure(r.room_number); });
+        }
+        // Process in small batches; never silently skip failed plans.
+        for (let i = 0; i < plans.length; i += 6) {
+          const batch = await Promise.all(plans.slice(i, i+6).map(p => getPlan(p.id)));
+          for (const response of batch) {
+            const data = response?.data ?? response;
+            if (!Array.isArray(data?.rooms) || !Array.isArray(data?.groups)) throw new Error("بيانات الاستديوهات أو المحاضرات غير مكتملة.");
+            const exact = new Map(), defaults = new Map();
+            for (const r of data.rooms) {
+              const professor = String(r.professor_id ?? "");
+              if (!professor) continue;
+              const date = toDateKey(r.date), period = normalizePeriod(r.period_label);
+              const key = JSON.stringify([professor,date,period]);
+              if (date && period && !exact.has(key)) exact.set(key,r.room_number);
+              if (!r.date && !defaults.has(professor)) defaults.set(professor,r.room_number);
+            }
+            for (const g of data.groups) {
+              const date = toDateKey(g.date), period = normalizePeriod(g.period_label);
+              const professor = String(g.professor_id ?? "");
+              if (!date || !period || !professor) continue;
+              const key = JSON.stringify([professor,date,period]);
+              const room = exact.get(key) ?? defaults.get(professor);
+              ensure(room)?.add(JSON.stringify([date,period]));
+            }
+          }
+        }
+        if (!cancelled) setRows([...map].map(([name, slots]) => ({name,count:slots.size})).sort((a,b)=>b.count-a.count || a.name.localeCompare(b.name,"ar",{numeric:true})));
+      } catch (e) {
+        if (!cancelled) setError(e?.response?.data?.error ?? e.message ?? "تعذر تحميل إحصائيات الاستديوهات.");
+      } finally { if (!cancelled) setLoading(false); }
+    }
+    load(); return () => { cancelled = true; };
+  }, [semesterId, revision]);
+  const total = rows.reduce((sum,r)=>sum+r.count,0);
+  const max = rows[0]?.count ?? 0, min = rows.at(-1)?.count ?? 0;
+  const share = count => total ? count/total : 0;
+  async function download() {
+    setExporting(true);
+    try {
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet("إحصائيات الاستديوهات", {views:[{rightToLeft:true}]});
+      ws.columns = [{header:"الاستديو",key:"name",width:30},{header:"عدد الفترات",key:"count",width:20},{header:"النسبة",key:"share",width:18}];
+      rows.forEach(r=>ws.addRow({...r,share:share(r.count)}));
+      ws.addRow({name:"الإجمالي",count:total,share:total?1:0});
+      ws.getColumn(3).numFmt="0.0%";
+      ws.getRow(1).font={bold:true,color:{argb:"FFFFFFFF"}};
+      ws.getRow(1).fill={type:"pattern",pattern:"solid",fgColor:{argb:"FF2563EB"}};
+      const url=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+      const a=document.createElement("a"); a.href=url; a.download=`إحصائيات_الاستديوهات_${semesterId ?? "الحالي"}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    } catch(e) { alert("تعذر تنزيل Excel."); } finally {setExporting(false);}
+  }
+  return <section className="sup-stats-card">
+    <div className="sup-stats-head"><div><h2>إحصائيات الاستديوهات</h2><p>عدد الفترات الفريدة لكل استديو في الخطط المقبولة — {semesterId ? "الفصل المؤرشف" : "الفصل الحالي"}</p></div><button className="refresh-button no-print" disabled={loading} onClick={()=>setRevision(v=>v+1)} title="تحديث">{Icons.refresh}</button></div>
+    {loading ? <div className="plans-loading">جاري تحميل إحصائيات الاستديوهات...</div> : error ? <div className="plans-error">{error}</div> : <>
+      <div className="sup-stats-chips" style={{flexWrap:"wrap"}}>
+        <div className="sup-chip"><span>أكثر استخدامًا (MAX)</span><strong>{total ? rows.filter(r=>r.count===max).map(r=>r.name).join("، ") : "—"}</strong><span>{max} فترة</span></div>
+        <div className="sup-chip"><span>أقل استخدامًا (MIN)</span><strong>{rows.length ? rows.filter(r=>r.count===min).map(r=>r.name).join("، ") : "—"}</strong><span>{min} فترة</span></div>
+        <div className="sup-chip"><span>إجمالي الاستخدام</span><strong>{total}</strong></div>
+        <div className="sup-chip"><span>عدد الاستديوهات</span><strong>{rows.length}</strong></div>
+      </div>
+      {semesterId !== null && <p className="sup-initial-note">الأرشيف يعرض الاستديوهات المستخدمة المحفوظة في الخطط؛ لا يتضمن الاستديوهات غير المستخدمة إذا لم تُحفظ قائمتها تاريخيًا.</p>}
+      {rows.length ? <><div className="sup-print-bar no-print"><button className="sr-excel-btn" disabled={exporting} onClick={download}>{exporting ? "جاري التنزيل..." : "تنزيل Excel"}</button><button className="sup-print-btn" onClick={()=>window.print()}>طباعة</button></div>
+      <div className="sup-stats-table-wrap"><table className="sup-stats-table"><thead><tr><th>#</th><th>الاستديو</th><th>عدد الفترات</th><th>نسبة الاستخدام</th></tr></thead><tbody>{rows.map((r,i)=><tr key={r.name}><td>{i+1}</td><td>{r.name}</td><td>{r.count}</td><td><div className="sup-progress-cell"><span>{(share(r.count)*100).toFixed(1)}%</span><div className="sup-progress"><div className="sup-progress-fill" style={{width:`${share(r.count)*100}%`}}/></div></div></td></tr>)}</tbody><tfoot><tr><td colSpan={2}>الإجمالي</td><td>{total}</td><td>{total?"100%":"0%"}</td></tr></tfoot></table></div></> : <div className="supervisor-stats-empty">لا توجد بيانات استديوهات.</div>}
+    </>}
+  </section>;
+}
+
 export default function SupervisorStats() {
   const navigate = useNavigate();
 
@@ -1265,6 +1360,8 @@ export default function SupervisorStats() {
             </button>
           ))}
         </div>
+
+        {tab === "studios" && <StudioStats semesterId={semesterId} />}
 
         {(tab === "day" || tab === "period") && (
           <section className="sr-panel">
