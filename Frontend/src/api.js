@@ -68,8 +68,12 @@ export const getPlan = async (planId) => {
 };
 
 
-export const getDeletedPlans = () =>
-  api.get("/plan/deleted").then((res) => res.data);
+export const getDeletedPlans = (semesterId = null) =>
+  api
+    .get("/plan/deleted", {
+      params: { semesterId },
+    })
+    .then((res) => res.data);
 
 export const restorePlan = (planId) => {
   if (!planId || typeof planId !== "string") {
@@ -78,14 +82,16 @@ export const restorePlan = (planId) => {
   return api.post(`/plan/${planId}/restore`).then((res) => res.data);
 };
 
-export const getPlans = () =>
-  api.get("/plan").then((res) => res.data);
+export const getPlans = (semesterId = null) =>
+  api
+    .get("/plan", {
+      params: { semesterId },
+    })
+    .then((res) => res.data);
 
 export const getStats = (planId) =>
   api.get(`/plan/${planId}/stats`).then((res) => res.data);
 
-export const getAssignmentsReport = () =>
-  api.get("/plan/assignments-report").then((res) => res.data);
 
 // ==============================
 // Plan Status (Accept / Reject)
@@ -218,11 +224,44 @@ export const deletePlan = (planId) => {
     .then((res) => res.data);
 };
 
-export const getAcceptedSupervisorStats = () =>
+export const getAcceptedSupervisorStats = (
+  semesterId = null
+) =>
   api
-    .get("/plan/accepted-supervisor-stats")
+    .get("/plan/accepted-supervisor-stats", {
+      params: { semesterId },
+    })
     .then((res) => res.data);
 
+export const getAssignmentsReport = (
+  semesterId = null
+) =>
+  api
+    .get("/plan/assignments-report", {
+      params: { semesterId },
+    })
+    .then((res) => res.data);
+
+export const getInitialSupervisorStats = (
+  semesterId = null
+) =>
+  api
+    .get("/supervisor-initial-stats", {
+      params: { semesterId },
+    })
+    .then((res) => res.data);
+
+export const setInitialSupervisorStat = (
+  supervisorId,
+  initialCount,
+  semesterId
+) =>
+  api
+    .put(`/supervisor-initial-stats/${supervisorId}`, {
+      initialCount,
+      semesterId,
+    })
+    .then((res) => res.data);
 
 // ==============================
 // Rooms
@@ -260,12 +299,25 @@ export const moveAssignmentsToPlan = (planId, targetPlanId, sessionGroupIds) =>
     .then((res) => res.data);
 
    
-export const getInitialSupervisorStats = () =>
-  api.get("/supervisor-initial-stats").then((res) => res.data);
- 
-export const setInitialSupervisorStat = (supervisorId, initialCount) =>
+
+
+// ==============================
+// Semesters
+// ==============================
+
+export const getSemesters = () =>
   api
-    .put(`/supervisor-initial-stats/${supervisorId}`, { initialCount })
+    .get("/semesters")
+    .then((res) => res.data);
+
+export const getActiveSemester = () =>
+  api
+    .get("/semesters/active")
+    .then((res) => res.data);
+
+export const rolloverSemester = (payload) =>
+  api
+    .post("/semesters/rollover", payload)
     .then((res) => res.data);
     
 export default api;

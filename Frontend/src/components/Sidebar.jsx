@@ -46,6 +46,13 @@ const Icons = {
     </svg>
   ),
 
+  semesters: (
+    <svg viewBox="0 0 24 24">
+      <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+      <path d="M8 13h8M12 9v8" />
+    </svg>
+  ),
+
   rooms: (
     <svg viewBox="0 0 24 24">
       <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -62,30 +69,22 @@ const Icons = {
 export default function Sidebar() {
   return (
     <aside className="app-sidebar">
-
       {/* ================= Brand ================= */}
 
       <div className="sidebar-brand">
-
-        <div className="sidebar-brand-icon">
-          {Icons.dashboard}
-        </div>
+        <div className="sidebar-brand-icon">{Icons.dashboard}</div>
 
         <div className="sidebar-brand-text">
           <strong>LectureFlow</strong>
           <span>Supervisor System</span>
         </div>
-
       </div>
 
       {/* ================= Navigation ================= */}
 
-      <div className="sidebar-section-title">
-        النظام
-      </div>
+      <div className="sidebar-section-title">النظام</div>
 
       <nav className="sidebar-navigation">
-
         <NavLink
           to="/"
           end
@@ -93,13 +92,9 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.dashboard}
-          </span>
+          <span className="sidebar-link-icon">{Icons.dashboard}</span>
 
-          <span className="sidebar-link-text">
-            إنشاء خطة
-          </span>
+          <span className="sidebar-link-text">إنشاء خطة</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
@@ -110,13 +105,22 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.plans}
-          </span>
+          <span className="sidebar-link-icon">{Icons.plans}</span>
 
-          <span className="sidebar-link-text">
-            الخطط السابقة
-          </span>
+          <span className="sidebar-link-text">الخطط السابقة</span>
+
+          <span className="sidebar-active-indicator" />
+        </NavLink>
+
+        <NavLink
+          to="/semesters"
+          className={({ isActive }) =>
+            `sidebar-link ${isActive ? "active" : ""}`
+          }
+        >
+          <span className="sidebar-link-icon">{Icons.semesters}</span>
+
+          <span className="sidebar-link-text">الفصول الدراسية والأرشيف</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
@@ -127,13 +131,9 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.users}
-          </span>
+          <span className="sidebar-link-icon">{Icons.users}</span>
 
-          <span className="sidebar-link-text">
-            المشرفون
-          </span>
+          <span className="sidebar-link-text">المشرفون</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
@@ -144,13 +144,9 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.stats}
-          </span>
+          <span className="sidebar-link-icon">{Icons.stats}</span>
 
-          <span className="sidebar-link-text">
-            الإحصائيات والتقارير
-          </span>
+          <span className="sidebar-link-text">الإحصائيات والتقارير</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
@@ -161,13 +157,9 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.rooms}
-          </span>
+          <span className="sidebar-link-icon">{Icons.rooms}</span>
 
-          <span className="sidebar-link-text">
-            القاعات
-          </span>
+          <span className="sidebar-link-text">القاعات</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
@@ -178,45 +170,29 @@ export default function Sidebar() {
             `sidebar-link ${isActive ? "active" : ""}`
           }
         >
-          <span className="sidebar-link-icon">
-            {Icons.settings}
-          </span>
+          <span className="sidebar-link-icon">{Icons.settings}</span>
 
-          <span className="sidebar-link-text">
-            الإعدادات
-          </span>
+          <span className="sidebar-link-text">الإعدادات</span>
 
           <span className="sidebar-active-indicator" />
         </NavLink>
-
       </nav>
 
       {/* ================= Bottom ================= */}
 
       <div className="sidebar-bottom">
-
         <div className="sidebar-help">
-
-          <div className="sidebar-help-icon">
-            ?
-          </div>
+          <div className="sidebar-help-icon">?</div>
 
           <div>
             <strong>تحتاج مساعدة؟</strong>
 
-            <span>
-              استخدم الأقسام من القائمة للتنقل.
-            </span>
+            <span>استخدم الأقسام من القائمة للتنقل.</span>
           </div>
-
         </div>
 
-        <div className="sidebar-version">
-          LectureFlow v1.0
-        </div>
-
+        <div className="sidebar-version">LectureFlow v1.0</div>
       </div>
-
     </aside>
   );
 }

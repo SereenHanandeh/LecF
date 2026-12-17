@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar.jsx";
 import {
@@ -324,6 +324,11 @@ function getPlanDisplayName(plan, fallbackNumber) {
 export default function Plans() {
   const navigate = useNavigate();
 
+  const [searchParams] = useSearchParams();
+
+  const semesterId = searchParams.get("semesterId");
+
+  const isArchive = semesterId !== null;
   const [plans, setPlans] = useState([]);
   const [deletedPlans, setDeletedPlans] = useState([]);
   const [activeTab, setActiveTab] = useState(TAB_ACCEPTED);
@@ -366,9 +371,9 @@ export default function Plans() {
 
       setError("");
 
-      const response = await getPlans();
+      const response = await getPlans(semesterId);
 
-      let statsResponse = null;
+      let statsResponse = await getAcceptedSupervisorStats(semesterId);
 
       try {
         statsResponse = await getAcceptedSupervisorStats();
@@ -378,7 +383,7 @@ export default function Plans() {
         statsResponse = { data: [] };
       }
 
-      let deletedResponse = null;
+      let deletedResponse = await getDeletedPlans(semesterId);
 
       try {
         deletedResponse = await getDeletedPlans();
@@ -406,7 +411,7 @@ export default function Plans() {
 
   useEffect(() => {
     loadPlans();
-  }, []);
+  }, [semesterId]);
 
   function switchTab(tab) {
     setActiveTab(tab);
@@ -556,7 +561,9 @@ export default function Plans() {
   // ===================================================
 
   function openPlan(planId) {
-    navigate(`/plan-result/${planId}`);
+    navigate(
+      `/plan-result/${planId}${semesterId ? `?semesterId=${semesterId}` : ""}`,
+    );
   }
 
   // ===================================================
@@ -564,6 +571,10 @@ export default function Plans() {
   // ===================================================
 
   const handleDeletePlan = async (planId) => {
+    if (isArchive) {
+      alert("لا يمكن تعديل خطط الفصل المؤرشف.");
+      return;
+    }
     const confirmed = window.confirm(
       "هل أنت متأكد من حذف هذه الخطة؟\n\nستنتقل الخطة إلى «الخطط المحذوفة» ويمكنك استرجاعها لاحقًا.",
     );
@@ -594,6 +605,10 @@ export default function Plans() {
   // ===================================================
 
   const handleRestorePlan = async (planId) => {
+    if (isArchive) {
+      alert("لا يمكن تعديل خطط الفصل المؤرشف.");
+      return;
+    }
     const confirmed = window.confirm("هل تريد استرجاع هذه الخطة؟");
 
     if (!confirmed) return;
@@ -1063,7 +1078,11 @@ export default function Plans() {
           <div className="plans-footer">
             <span>
               عرض {visiblePlans.length} من {sourcePlans.length}{" "}
-              {isDeletedTab ? "خطة محذوفة" : isDraftTab ? "مسودة" : "خطة مقبولة"}
+              {isDeletedTab
+                ? "خطة محذوفة"
+                : isDraftTab
+                  ? "مسودة"
+                  : "خطة مقبولة"}
             </span>
 
             <span>LectureFlow</span>

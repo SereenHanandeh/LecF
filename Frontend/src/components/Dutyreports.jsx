@@ -260,7 +260,10 @@ function Empty({ icon = "📋", title, text }) {
 // Component — mode: "day" | "period"
 // =====================================================
 
-export default function DutyReports({ mode }) {
+export default function DutyReports({
+  mode,
+  semesterId = null,
+}) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -277,7 +280,7 @@ export default function DutyReports({ mode }) {
       setLoading(true);
       setError("");
 
-      const res = await getAssignmentsReport();
+      const res = await getAssignmentsReport(semesterId);
 
       setRows(
         toArray(res)
@@ -299,10 +302,16 @@ export default function DutyReports({ mode }) {
       setLoading(false);
     }
   }
+useEffect(() => {
+  setRows([]);
+  setDay("");
+  setPeriod("");
+  setCategory("");
+  setDateFrom("");
+  setDateTo("");
 
-  useEffect(() => {
-    load();
-  }, []);
+  load();
+}, [semesterId]);
 
   // الفئات المتوفرة (مدمج / دبلوم / متطلبات ...)
   const categories = useMemo(

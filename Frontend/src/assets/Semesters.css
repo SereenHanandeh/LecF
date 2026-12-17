@@ -1,0 +1,310 @@
+
+.semester-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f5f7fb;
+  color: #172033;
+}
+
+.semester-main {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+}
+
+.semester-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.semester-eyebrow {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.semester-header h1 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.semester-header p {
+  color: #64748b;
+  margin: 0;
+  font-size: 14px;
+}
+
+.semester-active-card,
+.semester-form,
+.semester-archive-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.semester-active-card {
+  border-top: 4px solid #2563eb;
+}
+
+.semester-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.semester-folder {
+  font-size: 30px;
+}
+
+.semester-status {
+  display: inline-flex;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.semester-status.active {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+.semester-status.archived {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.semester-active-card h2 {
+  font-size: 25px;
+  margin: 18px 0 8px;
+}
+
+.semester-active-card p,
+.semester-archive-card p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.semester-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.semester-metric {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.semester-metric span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.semester-metric strong {
+  font-size: 24px;
+  color: #1e40af;
+}
+
+.semester-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.semester-button {
+  padding: 11px 18px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.semester-button.primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.semester-button.primary:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.semester-button.secondary {
+  background: #fff;
+  color: #334155;
+  border-color: #dbe2ea;
+}
+
+.semester-button.secondary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.semester-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.semester-form {
+  margin-top: 24px;
+}
+
+.semester-form h2 {
+  margin: 0 0 20px;
+}
+
+.semester-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.semester-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.semester-form-grid input {
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.semester-form-grid input:focus {
+  border-color: #2563eb;
+}
+
+.semester-warning {
+  margin-top: 20px;
+  padding: 16px;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.semester-warning p {
+  margin: 6px 0 0;
+}
+
+.semester-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.semester-confirm input {
+  width: 17px;
+  height: 17px;
+  accent-color: #2563eb;
+}
+
+.semester-archive {
+  margin-top: 32px;
+}
+
+.semester-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.semester-section-header h2 {
+  font-size: 20px;
+}
+
+.semester-section-header span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.semester-archive-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.semester-archive-card h3 {
+  font-size: 19px;
+  margin: 16px 0;
+}
+
+.semester-empty {
+  text-align: center;
+  padding: 48px 20px;
+  background: #fff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  color: #64748b;
+}
+
+.semester-empty span {
+  font-size: 42px;
+}
+
+.semester-empty h3 {
+  color: #334155;
+}
+
+.semester-message {
+  padding: 14px 18px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.semester-message.error {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.semester-message.success {
+  color: #15803d;
+  background: #f0fdf4;
+}
+
+@media (max-width: 768px) {
+  .semester-main {
+    padding: 16px;
+  }
+
+  .semester-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .semester-metrics,
+  .semester-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .semester-archive-grid {
+    grid-template-columns: 1fr;
+  }
+}

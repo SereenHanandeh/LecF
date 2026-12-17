@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar.jsx";
 import {
@@ -86,6 +86,8 @@ function countDays(from, to) {
 export default function SupervisorReport() {
   const navigate = useNavigate();
   const { supervisorId } = useParams();
+  const [searchParams] = useSearchParams();
+  const semesterId = searchParams.get("semesterId");
 
   const [stats, setStats] = useState([]);
   const [plans, setPlans] = useState([]);
@@ -103,9 +105,9 @@ export default function SupervisorReport() {
         setError("");
 
         const [statsRes, plansRes, initialRes] = await Promise.allSettled([
-          getAcceptedSupervisorStats(),
-          getPlans(),
-          getInitialSupervisorStats(),
+          getAcceptedSupervisorStats(semesterId),
+          getPlans(semesterId),
+          getInitialSupervisorStats(semesterId),
         ]);
 
         if (cancelled) return;
@@ -143,7 +145,7 @@ export default function SupervisorReport() {
     return () => {
       cancelled = true;
     };
-  }, [supervisorId]);
+  }, [supervisorId, semesterId]);
 
   // نفس ترقيم صفحة الخطط: حسب تاريخ الإنشاء تصاعديًا
   const planNumbers = useMemo(() => {
@@ -403,7 +405,11 @@ export default function SupervisorReport() {
           <button
             type="button"
             className="report-btn"
-            onClick={() => navigate("/plans")}
+            onClick={() =>
+              navigate(
+                semesterId ? `/plans?semesterId=${semesterId}` : "/plans",
+              )
+            }
           >
             ← رجوع للخطط
           </button>

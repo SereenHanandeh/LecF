@@ -628,6 +628,10 @@ export default function PlanResult() {
   const statePlanId = location.state?.planId;
 
   const planId = routePlanId || statePlanId;
+  const semesterId = new URLSearchParams(location.search).get("semesterId");
+  const [planSemesterActive, setPlanSemesterActive] = useState(null);
+  const isArchive = semesterId !== null || planSemesterActive === false;
+  const readOnly = isArchive || planSemesterActive !== true;
 
   // =====================================================
   // State
@@ -754,7 +758,7 @@ export default function PlanResult() {
   }, []);
 
   useEffect(() => {
-    getPlans()
+    getPlans(semesterId)
       .then((res) => {
         const list = res?.data ?? res?.plans ?? res ?? [];
 
@@ -772,7 +776,7 @@ export default function PlanResult() {
         console.error("❌ Failed to load plans list:", err);
         setAvailablePlans([]);
       });
-  }, [planId]);
+  }, [planId, semesterId]);
 
   // =====================================================
   // Load Plan
@@ -805,6 +809,7 @@ export default function PlanResult() {
         }
 
         const data = res.data || {};
+        setPlanSemesterActive(data.plan?.semester_is_active ?? data.semester_is_active ?? null);
 
         const planAffinities = Array.isArray(data.affinities)
           ? data.affinities
@@ -1660,6 +1665,7 @@ export default function PlanResult() {
   // =====================================================
 
   const startEditing = (assignment) => {
+    if (readOnly) return;
     const sessionGroupId = getSessionGroupId(assignment);
 
     const currentSupervisorId = getSupervisorId(assignment);
@@ -1740,6 +1746,7 @@ export default function PlanResult() {
   // =====================================================
 
   const saveAssignment = async (assignment) => {
+    if (readOnly) return;
     const sessionGroupId = getSessionGroupId(assignment);
     const currentSupervisorId = getSupervisorId(assignment);
 
@@ -2003,6 +2010,7 @@ export default function PlanResult() {
   // =====================================================
 
   const toggleRowSelection = (rowId) => {
+    if (readOnly) return;
     const key = String(rowId);
 
     setSelectedRowIds((prev) => {
@@ -2016,6 +2024,7 @@ export default function PlanResult() {
   };
 
   const toggleSelectAllVisible = () => {
+    if (readOnly) return;
     setSelectedRowIds((prev) => {
       const next = new Set(prev);
 
@@ -2039,6 +2048,7 @@ export default function PlanResult() {
   };
 
   const applyBulkSupervisor = async () => {
+    if (readOnly) return;
     if (!selectedAssignments.length) {
       alert("⚠️ اختر صفًا واحدًا على الأقل.");
       return;
@@ -2193,6 +2203,7 @@ export default function PlanResult() {
   };
 
   const applyBulkDelete = async () => {
+    if (readOnly) return;
     if (!selectedAssignments.length) {
       alert("⚠️ اختر صفًا واحدًا على الأقل.");
       return;
@@ -2253,6 +2264,7 @@ export default function PlanResult() {
   };
 
   const applyBulkMove = async () => {
+    if (readOnly) return;
     if (!selectedAssignments.length) {
       alert("⚠️ اختر صفًا واحدًا على الأقل.");
       return;
@@ -2327,6 +2339,7 @@ export default function PlanResult() {
   // =====================================================
 
   const changePlanStatus = async (status) => {
+    if (readOnly) return;
     if (!planId) return;
 
     const labels = {
@@ -2912,6 +2925,7 @@ export default function PlanResult() {
             <h1>📅 Plan Result</h1>
 
             <p>Generated supervision schedule</p>
+            {readOnly && <p>{isArchive ? "خطة مؤرشفة — للقراءة فقط" : "التعديل غير متاح حتى يتم التحقق من حالة الفصل"}</p>}
           </div>
 
           {/* Header Actions */}
@@ -2920,7 +2934,7 @@ export default function PlanResult() {
             <button
               type="button"
               className="back-home-btn"
-              onClick={() => navigate("/")}
+              onClick={() => navigate(semesterId ? `/plans?semesterId=${semesterId}` : isArchive ? "/semesters" : "/")}
             >
               🏠 الصفحة الرئيسية
             </button>
@@ -3273,7 +3287,7 @@ export default function PlanResult() {
             <div className="assignment-count">{filteredPlanData.length}</div>
           </div>
 
-          {selectedAssignments.length > 0 && (
+          {!readOnly && selectedAssignments.length > 0 && (
             <div className="bulk-bar bulk-bar-expanded">
               <div className="bulk-bar-top">
                 <span className="bulk-bar-count">
@@ -3443,7 +3457,7 @@ export default function PlanResult() {
                           }
                         }}
                         onChange={toggleSelectAllVisible}
-                        disabled={!filteredPlanData.length || bulkSaving}
+                        disabled={readOnly || !filteredPlanData.length || bulkSaving}
                         title="تحديد كل الصفوف الظاهرة"
                       />
                     </th>
@@ -3504,7 +3518,7 @@ export default function PlanResult() {
                               checked={isRowSelected}
                               onChange={() => toggleRowSelection(rowId)}
                               disabled={
-                                bulkSaving ||
+                                readOnly || bulkSaving ||
                                 rowId === null ||
                                 rowId === undefined
                               }
@@ -3607,6 +3621,7 @@ export default function PlanResult() {
                               <button
                                 type="button"
                                 className="edit-btn"
+                                disabled={readOnly}
                                 onClick={() => startEditing(assignment)}
                               >
                                 ✏️ Edit
@@ -3741,7 +3756,7 @@ export default function PlanResult() {
             <button
               type="button"
               className="btn btn-success"
-              disabled={statusSaving || planStatus === "accepted"}
+              disabled={readOnly || statusSaving || planStatus === "accepted"}
               onClick={() => changePlanStatus("accepted")}
             >
               <span>✅</span>
@@ -3757,7 +3772,7 @@ export default function PlanResult() {
             <button
               type="button"
               className="btn btn-danger"
-              disabled={statusSaving || planStatus === "rejected"}
+              disabled={readOnly || statusSaving || planStatus === "rejected"}
               onClick={() => changePlanStatus("rejected")}
             >
               <span>❌</span>
@@ -3996,7 +4011,7 @@ export default function PlanResult() {
       {/* =================================================
         Edit Modal
     ================================================= */}
-      {editingAssignment && (
+      {!readOnly && editingAssignment && (
         <div
           className="edit-modal-backdrop"
           onMouseDown={(e) => {

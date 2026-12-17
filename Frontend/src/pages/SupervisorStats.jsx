@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import Sidebar from "../components/Sidebar.jsx";
 import {
@@ -80,6 +80,8 @@ const Icons = {
 function toArray(res) {
   if (Array.isArray(res)) return res;
   if (Array.isArray(res?.data)) return res.data;
+  if (Array.isArray(res?.supervisors)) return res.supervisors;
+  if (Array.isArray(res?.data?.supervisors)) return res.data.supervisors;
   if (Array.isArray(res?.plans)) return res.plans;
   return [];
 }
@@ -280,7 +282,7 @@ function weekdayOf(dateKey) {
   return new Date(y, m - 1, d).getDay();
 }
 
-function WeekdayReport({ allSupervisors = [] }) {
+function WeekdayReport({ allSupervisors = [], semesterId = null }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [rows, setRows] = useState([]); // { date, supervisorId, supervisor, period, plan }
@@ -294,7 +296,7 @@ function WeekdayReport({ allSupervisors = [] }) {
         setLoading(true);
         setError("");
 
-        const plansRes = await getPlans();
+        const plansRes = await getPlans(semesterId);
         const plans = toArray(plansRes);
 
         const results = await Promise.all(
@@ -369,7 +371,7 @@ function WeekdayReport({ allSupervisors = [] }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [semesterId]);
 
   // الصفوف الخاصة باليوم المختار
   const dayRows = useMemo(
@@ -709,6 +711,11 @@ function WeekdayReport({ allSupervisors = [] }) {
 export default function SupervisorStats() {
   const navigate = useNavigate();
 
+  const [searchParams] = useSearchParams();
+
+  const semesterId = searchParams.get("semesterId");
+
+  const isArchive = semesterId !== null;
   const [tab, setTab] = useState("stats");
 
   const [loading, setLoading] = useState(true);
@@ -736,18 +743,17 @@ export default function SupervisorStats() {
 
       setError("");
 
-      const statsResponse = await getAcceptedSupervisorStats();
-
+      const statsResponse = await getAcceptedSupervisorStats(semesterId);
       let initialResponse = { data: [] };
       try {
-        initialResponse = await getInitialSupervisorStats();
+        initialResponse = await getInitialSupervisorStats(semesterId);
       } catch (e) {
         console.error("⚠️ Failed to load initial stats (plan 0):", e);
       }
 
       let supervisorsResponse = { data: [] };
       try {
-        supervisorsResponse = await getSupervisors();
+        supervisorsResponse = await getSupervisors(semesterId);
       } catch (e) {
         console.error("⚠️ Failed to load supervisors (categories):", e);
       }
@@ -776,7 +782,7 @@ export default function SupervisorStats() {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [semesterId]);
 
   // ===================================================
   // Categories
@@ -842,6 +848,16 @@ export default function SupervisorStats() {
       });
     });
 
+    if (!isArchive) {
+      supervisorsList.filter(s => s.active === true).forEach(s => {
+        const key = String(s.id);
+        if (!map.has(key)) map.set(key, {
+          supervisor_id: s.id, supervisor_name: s.name,
+          total_periods: 0, total_assignments: 0,
+          accepted_plans: 0, plans: [], initial_count: 0,
+        });
+      });
+    }
     return [...map.values()]
       .map((supervisor) => {
         const initial = Number(supervisor.initial_count || 0);
@@ -883,7 +899,7 @@ export default function SupervisorStats() {
           "ar",
         );
       });
-  }, [supervisorStats, initialStats, categoryBySupervisor]);
+  }, [supervisorStats, initialStats, categoryBySupervisor, supervisorsList, isArchive]);
 
   const statsSummary = useMemo(() => {
     const counts = mergedSupervisorStats.map((s) =>
@@ -977,6 +993,7 @@ export default function SupervisorStats() {
   // ===================================================
 
   function startInitialEdit(supervisor) {
+    if (isArchive) return;
     skipInitialSaveRef.current = false;
     setEditingInitialId(String(supervisor.supervisor_id));
     setEditingInitialValue(String(supervisor.initial_count ?? 0));
@@ -1006,8 +1023,12 @@ export default function SupervisorStats() {
 
     try {
       setSavingInitialId(String(supervisor.supervisor_id));
+      if (isArchive) {
+        alert("لا يمكن تعديل رصيد فصل مؤرشف.");
+        return;
+      }
 
-      await setInitialSupervisorStat(supervisor.supervisor_id, value);
+      await setInitialSupervisorStat(supervisor.supervisor_id, value, semesterId);
 
       setInitialStats((current) => {
         const exists = current.some(
@@ -1047,7 +1068,11 @@ export default function SupervisorStats() {
   }
 
   function openSupervisorReport(supervisorId) {
-    navigate(`/supervisor-report/${supervisorId}`);
+    navigate(
+      `/supervisor-report/${supervisorId}${
+        semesterId ? `?semesterId=${semesterId}` : ""
+      }`,
+    );
   }
 
   const downloadStatsExcel = async () => {
@@ -1243,12 +1268,17 @@ export default function SupervisorStats() {
 
         {(tab === "day" || tab === "period") && (
           <section className="sr-panel">
-            <DutyReports key={tab} mode={tab} />
+            <DutyReports
+              key={`${tab}-${semesterId ?? "active"}`}
+              mode={tab}
+              semesterId={semesterId}
+            />{" "}
           </section>
         )}
 
         {tab === "weekday" && (
           <WeekdayReport
+            semesterId={semesterId}
             allSupervisors={mergedSupervisorStats.map((s) => ({
               id: String(s.supervisor_id),
               name: s.supervisor_name,
@@ -1455,6 +1485,7 @@ export default function SupervisorStats() {
                               <button
                                 type="button"
                                 className="sup-initial-badge no-print"
+                                disabled={isArchive}
                                 onClick={() => startInitialEdit(supervisor)}
                                 title="تعديل الرصيد الابتدائي (خطة 0)"
                               >

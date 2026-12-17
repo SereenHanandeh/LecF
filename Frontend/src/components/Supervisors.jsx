@@ -259,10 +259,10 @@ export default function Supervisors() {
       await deleteSupervisor(deleteTarget.id);
 
       setSupervisors((current) =>
-        current.filter((item) => item.id !== deleteTarget.id),
+        current.map((item) => item.id === deleteTarget.id ? { ...item, active: false } : item),
       );
 
-      setSuccess(`تم حذف المشرف ${deleteTarget.name}`);
+      setSuccess(`تم إيقاف المشرف ${deleteTarget.name}`);
       setDeleteTarget(null);
     } catch (err) {
       console.error("Delete supervisor error:", err);
@@ -270,7 +270,7 @@ export default function Supervisors() {
       setError(
         err?.response?.data?.error ||
           err?.response?.data?.message ||
-          "تعذر حذف المشرف. إذا كان مرتبطًا بخطط سابقة فيمكنك إيقافه بدلًا من حذفه.",
+          "تعذر إيقاف المشرف.",
       );
       setDeleteTarget(null);
     } finally {
@@ -559,6 +559,7 @@ export default function Supervisors() {
                             <button
                               type="button"
                               className="delete-supervisor-button"
+                              disabled={!isActive}
                               onClick={() => setDeleteTarget(supervisor)}
                             >
                               <svg viewBox="0 0 24 24">
@@ -566,7 +567,7 @@ export default function Supervisors() {
                                 <path d="M8 6V4h8v2" />
                                 <path d="M19 6l-1 14H6L5 6" />
                               </svg>
-                              حذف
+                              إيقاف
                             </button>
                           </div>
                         </td>
@@ -688,6 +689,13 @@ export default function Supervisors() {
                   ) : (
                     <>{editingId ? "حفظ التعديلات" : "إضافة المشرف"}</>
                   )}
+
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
                   {deleteTarget && (
                     <div
                       className="supervisor-modal-overlay"
@@ -700,13 +708,12 @@ export default function Supervisors() {
                         <div className="modal-header">
                           <div>
                             <span className="modal-kicker">
-                              DELETE SUPERVISOR
+                              DEACTIVATE SUPERVISOR
                             </span>
-                            <h2>حذف المشرف</h2>
+                            <h2>إيقاف المشرف</h2>
                             <p>
-                              هل أنت متأكد من حذف{" "}
-                              <strong>{deleteTarget.name}</strong>؟ لا يمكن
-                              التراجع عن هذا الإجراء.
+                              هل أنت متأكد من إيقاف{" "}
+                              <strong>{deleteTarget.name}</strong>؟ ستبقى تعييناته السابقة محفوظة ويمكن إعادة تفعيله.
                             </p>
                           </div>
                         </div>
@@ -727,18 +734,12 @@ export default function Supervisors() {
                             onClick={handleDelete}
                             disabled={deleting}
                           >
-                            {deleting ? "جاري الحذف..." : "نعم، احذف"}
+                            {deleting ? "جاري الإيقاف..." : "نعم، أوقف"}
                           </button>
                         </div>
                       </div>
                     </div>
                   )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
