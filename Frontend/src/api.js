@@ -320,4 +320,46 @@ export const rolloverSemester = (payload) =>
     .post("/semesters/rollover", payload)
     .then((res) => res.data);
     
+
+  // إلغاء أرشفة الفصل بالكامل
+
+export const reopenSemester = (
+  semesterId,
+  currentSemesterId
+) =>
+  api
+    .post(`/semesters/${semesterId}/reopen`, {
+      currentSemesterId,
+    })
+    .then((res) => res.data);
+
+
+// جلب الخطط المتاحة للاسترجاع
+
+export const getRecoverablePlans = (
+  semesterId
+) =>
+  api
+    .get(
+      `/semesters/${semesterId}/recoverable-plans`
+    )
+    .then((res) => res.data);
+
+
+// استرجاع الخطط المحددة
+
+export const restoreSelectedPlans = (
+  semesterId,
+  currentSemesterId,
+  planIds
+) =>
+  api
+    .post(
+      `/semesters/${semesterId}/restore-plans`,
+      {
+        currentSemesterId,
+        planIds,
+      }
+    )
+    .then((res) => res.data);
 export default api;

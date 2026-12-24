@@ -1,0 +1,21 @@
+.recovery-panel { margin: 24px 0; padding: 24px; background: #fff; border: 1px solid #dce4ea; border-radius: 16px; box-shadow: 0 10px 30px #16324d0c; color: #16283a; }
+.recovery-header, .recovery-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.recovery-header h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.recovery-header p { margin: 4px 0; color: #53677b; }
+.recovery-note { background: #edf6ff; border: 1px solid #dbeafe; color: #245484; border-radius: 10px; padding: 12px; line-height: 1.7; }
+.recovery-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+.recovery-filters > input, .recovery-filters > select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; background: white; }
+.recovery-filters > input { flex: 1; min-width: 160px; }
+.recovery-select { display: flex; align-items: center; gap: 8px; }
+.recovery-table-wrap { max-height: 440px; overflow: auto; border: 1px solid #dce4ea; border-radius: 10px; }
+.recovery-table { width: 100%; border-collapse: collapse; font-size: .92rem; text-align: right; }
+.recovery-table th, .recovery-table td { padding: 12px; border-bottom: 1px solid #e8edf2; }
+.recovery-table th { background: #eef3f8; position: sticky; top: 0; white-space: nowrap; }
+.recovery-table tr:last-child td { border-bottom: 0; }
+.recovery-table input[type=checkbox], .recovery-select input { accent-color: #2563eb; width: 18px; height: 18px; }
+.recovery-footer { margin-top: 18px; justify-content: flex-end; }
+.recovery-footer strong { margin-inline-end: auto; }
+.recovery-action { border-color: #0f766e !important; color: #0f766e !important; }
+.recovery-action:hover { background: #ecfdf5 !important; }
+.semester-archive-card .semester-actions { flex-wrap: wrap; }
+@media(max-width: 600px) { .recovery-panel { padding: 14px; } .recovery-table { min-width: 620px; } }
