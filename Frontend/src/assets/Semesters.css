@@ -308,3 +308,46 @@
     grid-template-columns: 1fr;
   }
 }
+
+.semester-plan-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.semester-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 10px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.semester-stat-item span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.semester-stat-item strong {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.semester-stat-item.accepted {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.semester-stat-item.draft {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.semester-stat-item.rejected {
+  background: #fef2f2;
+  color: #dc2626;
+}

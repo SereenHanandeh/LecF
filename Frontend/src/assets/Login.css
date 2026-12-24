@@ -1,0 +1,214 @@
+.lf-login {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f8fafc;
+  color: #15233b;
+  font-family: inherit;
+}
+.lf-login * {
+  box-sizing: border-box;
+}
+.lf-login-form {
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+.lf-form-inner {
+  width: min(100%, 410px);
+  animation: lf-enter 0.5s ease-out;
+}
+.lf-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 17px;
+  background: #2563eb;
+  color: white;
+  font-weight: 800;
+  font-size: 23px;
+  box-shadow: 0 8px 24px #2563eb33;
+  margin-bottom: 24px;
+}
+.lf-form-inner small {
+  color: #64748b;
+  letter-spacing: 1.5px;
+  font-size: 10px;
+}
+.lf-login h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 12px 0;
+}
+.lf-login p {
+  line-height: 1.8;
+  color: #64748b;
+}
+.lf-login form {
+  display: grid;
+  gap: 12px;
+  margin-top: 30px;
+}
+.lf-login label {
+  font-weight: 650;
+  font-size: 14px;
+}
+.lf-login input:not([type="checkbox"]) {
+  width: 100%;
+  height: 52px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: white;
+  padding: 0 14px;
+  font: inherit;
+  color: #15233b;
+}
+.lf-login input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.lf-password {
+  display: flex;
+  gap: 8px;
+}
+.lf-password button {
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: white;
+  padding: 0 14px;
+  color: #334155;
+  cursor: pointer;
+}
+.lf-remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+.lf-submit {
+  border: 0;
+  border-radius: 12px;
+  background: #2563eb;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  padding: 16px;
+  cursor: pointer;
+  box-shadow: 0 8px 20px #2563eb33;
+}
+.lf-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.lf-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 12px;
+}
+.lf-login footer {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 32px;
+}
+.lf-login-brand {
+  background: radial-gradient(ellipse at 20% 30%, #214b85, #0b1932 65%);
+  color: white;
+  padding: clamp(28px, 5vw, 80px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.lf-brand-name {
+  font-size: 28px;
+  font-weight: 800;
+  direction: ltr;
+}
+.lf-brand-name small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #9db9e0;
+}
+.lf-art {
+  direction: ltr;
+  margin: 48px 0 24px;
+  border: 1px solid #52729d;
+  border-radius: 20px;
+  padding: 22px;
+  background: #ffffff0c;
+  box-shadow: 0 24px 60px #0004;
+  transform: rotate(-2deg);
+}
+.lf-art-top {
+  display: flex;
+  justify-content: space-between;
+  color: #b9d3f9;
+  font-size: 13px;
+}
+.lf-art-cards {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+.lf-art-cards i {
+  flex: 1;
+  height: 50px;
+  background: #ffffff15;
+  border-radius: 8px;
+}
+.lf-bars {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  height: 120px;
+}
+.lf-bars i {
+  flex: 1;
+  background: linear-gradient(#8bbcff, #2563eb);
+  border-radius: 5px 5px 0 0;
+}
+.lf-login-brand h2 {
+  font-size: clamp(24px, 3vw, 38px);
+  margin: 16px 0 0;
+}
+.lf-login-brand p,
+.lf-login-brand footer {
+  color: #b0c3df;
+}
+.lf-features {
+  font-size: 13px;
+  color: #b9d3f9;
+  line-height: 2;
+}
+.lf-login-wait {
+  padding: 40px;
+  text-align: center;
+}
+@keyframes lf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .lf-login {
+    grid-template-columns: 1fr;
+  }
+  .lf-login-brand {
+    display: none;
+  }
+  .lf-login-form {
+    min-height: 100dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-form-inner {
+    animation: none;
+  }
+}
